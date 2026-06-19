@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NyamNyamKuy</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+background:
+linear-gradient(
+rgba(0,0,0,0.4),
+rgba(0,0,0,0.4)
+),
+url("https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=1600");
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+background-repeat:no-repeat;
+}
+
+header{
+background:linear-gradient(
+135deg,
+#4b2e17,
+#6b3f1d,
+#8b5a2b
+);
+padding:15px 20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:1000;
+border-bottom:3px solid #d4af37;
+box-shadow:0 4px 15px rgba(0,0,0,.4);
+}
+
+.logo{
+font-size:28px;
+font-weight:bold;
+color:#ffd700;
+text-shadow:
+2px 2px 0 #5c3a1e,
+4px 4px 8px rgba(0,0,0,.5);
+}
+
+.cart-btn{
+background:white;
+color:#ff6b35;
+border:none;
+padding:10px 15px;
+border-radius:30px;
+font-weight:bold;
+cursor:pointer;
+}
+
+.hero{
+margin:20px;
+padding:40px 20px;
+text-align:center;
+background:
+linear-gradient(
+135deg,
+rgba(255,248,220,.95),
+rgba(245,222,179,.95)
+);
+border:4px solid #d4af37;
+border-radius:20px;
+box-shadow:
+0 0 20px rgba(212,175,55,.5),
+0 6px 20px rgba(0,0,0,.3);
+}
+.hero h1{
+margin-bottom:10px;
+}
+
+.menu{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:
+linear-gradient(
+135deg,
+#fff8dc,
+#f5deb3
+);
+border:3px solid #d4af37;
+border-radius:18px;
+overflow:hidden;
+box-shadow:
+0 4px 12px rgba(0,0,0,.25),
+0 0 10px rgba(212,175,55,.3);
+transition:.3s;
+}
+
+.card img{
+width:100%;
+height:180px;
+object-fit:cover;
+}
+
+.content{
+padding:15px;
+}
+
+.content h3{
+margin-bottom:10px;
+}
+
+.price{
+color:#ff6b35;
+font-size:20px;
+font-weight:bold;
+margin-bottom:10px;
+}
+
+.add-btn{
+width:100%;
+padding:10px;
+background:#ff6b35;
+color:white;
+border:none;
+border-radius:8px;
+cursor:pointer;
+}
+
+.cart-panel{
+position:fixed;
+top:0;
+right:-400px;
+width:350px;
+height:100%;
+background:
+linear-gradient(
+180deg,
+#fff8dc,
+#f5deb3,
+#fff8dc
+);
+border-left:4px solid #d4af37;
+box-shadow:
+-8px 0 25px rgba(0,0,0,.35),
+0 0 15px rgba(212,175,55,.4);
+transition:.3s;
+padding:20px;
+overflow-y:auto;
+z-index:2000;
+}
+
+.cart-panel.active{
+right:0;
+}
+
+.close-btn{
+float:right;
+cursor:pointer;
+font-size:25px;
+}
+
+.cart-item{
+border-bottom:1px solid #ddd;
+padding:10px 0;
+}
+
+.qty{
+display:flex;
+align-items:center;
+gap:10px;
+margin-top:8px;
+}
+
+.qty button{
+width:30px;
+height:30px;
+border:none;
+background:#ff6b35;
+color:white;
+cursor:pointer;
+border-radius:5px;
+}
+
+.delete-btn{
+margin-top:8px;
+background:red;
+color:white;
+border:none;
+padding:5px 10px;
+border-radius:5px;
+cursor:pointer;
+}
+
+.total{
+margin-top:20px;
+font-size:20px;
+font-weight:bold;
+}
+
+.cart-panel h2{
+color:#8b5a2b;
+text-align:center;
+margin-bottom:15px;
+font-size:24px;
+text-shadow:1px 1px 3px rgba(0,0,0,.2);
+}
+
+.cart-item{
+background:rgba(255,255,255,0.7);
+border:1px solid #d4af37;
+border-radius:10px;
+padding:10px;
+margin-bottom:10px;
+}
+
+#namaPembeli,
+#alamatPembeli{
+border:2px solid #d4af37;
+border-radius:10px;
+background:#fffdf5;
+}
+
+#totalHarga{
+background:#8b5a2b;
+color:#ffd700;
+padding:12px;
+border-radius:10px;
+text-align:center;
+box-shadow:0 3px 10px rgba(0,0,0,.2);
+}
+
+.close-btn{
+color:#8b5a2b;
+font-weight:bold;
+}
+
+.qty button{
+background:#8b5a2b;
+}
+
+.delete-btn{
+background:#b22222;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+
+<div class="logo">
+🍔😋️ NyamNyamKuy
+</div>
+
+<button class="cart-btn" onclick="toggleCart()">
+🛒 <span id="cartCount">0</span>
+</button>
+
+</header>
+
+<section class="hero">
+<h1>Makanan Favoritmu</h1>
+<p>Pesan makanan dengan mudah</p>
+</section>
+
+<div class="menu" id="produk"></div>
+
+<div class="cart-panel" id="cartPanel">
+
+<span class="close-btn" onclick="toggleCart()">
+×
+</span>
+
+<h2>Keranjang Belanja</h2>
+
+<div id="cartItems"></div>
+
+<div class="total" id="totalHarga">
+Total: Rp0
+</div>
+
+<br>
+
+<input
+type="text"
+id="namaPembeli"
+placeholder="Nama Pembeli"
+style="width:100%;padding:10px;margin-bottom:10px;">
+
+<textarea
+id="alamatPembeli"
+placeholder="Alamat Pengiriman"
+style="width:100%;padding:10px;height:80px;margin-bottom:10px;"></textarea>
+
+<button
+onclick="checkoutWA()"
+style="
+width:100%;
+padding:12px;
+background:#25D366;
+color:white;
+border:none;
+border-radius:8px;
+font-size:16px;
+cursor:pointer;">
+Checkout via WhatsApp
+</button>
+
+</div>
+
+<script>
+
+let menus =
+JSON.parse(localStorage.getItem("menuMakanan")) || [];
+
+let cart =
+JSON.parse(localStorage.getItem("foodCart")) || [];
+
+function renderMenu(){
+
+const container =
+document.getElementById("produk");
+
+container.innerHTML="";
+
+menus.forEach(item=>{
+
+container.innerHTML += `
+
+<div class="card">
+
+<img src="${item.gambar}">
+
+<div class="content">
+
+<h3>${item.nama}</h3>
+
+<div class="price">
+Rp${item.harga.toLocaleString()}
+</div>
+
+<div style="
+margin-bottom:10px;
+font-weight:bold;
+color:${item.stok > 0 ? 'green' : 'red'};
+">
+${item.stok > 0 ? 'Stok : ' + item.stok : 'STOK HABIS'}
+</div>
+
+<button
+class="add-btn"
+onclick="addToCart(${item.id})"
+${item.stok <= 0 ? 'disabled' : ''}>
+
+${item.stok <= 0 ? 'Stok Habis' : 'Tambah ke Keranjang'}
+
+</button>
+
+</div>
+
+</div>
+
+`;
+
+});
+
+}
+
+function addToCart(id){
+let produk =
+menus.find(x=>x.id===id);
+
+if(produk.stok <= 0){
+alert("Stok habis");
+return;
+}
+
+let item =
+cart.find(x=>x.id===id);
+
+if(item){
+
+item.qty++;
+
+}else{
+
+let produk =
+menus.find(x=>x.id===id);
+
+cart.push({
+...produk,
+qty:1
+});
+
+}
+
+saveCart();
+
+}
+
+function tambah(id){
+
+let item =
+cart.find(x=>x.id===id);
+
+item.qty++;
+
+saveCart();
+
+}
+
+function kurang(id){
+
+let item =
+cart.find(x=>x.id===id);
+
+item.qty--;
+
+if(item.qty<=0){
+
+cart =
+cart.filter(x=>x.id!==id);
+
+}
+
+saveCart();
+
+}
+
+function hapus(id){
+
+cart =
+cart.filter(x=>x.id!==id);
+
+saveCart();
+
+}
+
+function saveCart(){
+
+localStorage.setItem(
+"foodCart",
+JSON.stringify(cart)
+);
+
+updateCart();
+
+}
+
+function updateCart(){
+
+document.getElementById("cartCount")
+.innerText =
+cart.reduce((a,b)=>a+b.qty,0);
+
+let html = "";
+
+let total = 0;
+
+cart.forEach(item=>{
+
+total +=
+item.harga * item.qty;
+
+html += `
+
+<div class="cart-item">
+
+<b>${item.nama}</b>
+
+<br>
+
+Rp${item.harga.toLocaleString()}
+
+<div class="qty">
+
+<button onclick="kurang(${item.id})">
+-
+</button>
+
+<span>${item.qty}</span>
+
+<button onclick="tambah(${item.id})">
++
+</button>
+
+</div>
+
+<button
+class="delete-btn"
+onclick="hapus(${item.id})">
+
+Hapus
+
+</button>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("cartItems")
+.innerHTML = html;
+
+document.getElementById("totalHarga")
+.innerText =
+"Total: Rp" +
+total.toLocaleString();
+
+}
+
+function toggleCart(){
+
+document
+.getElementById("cartPanel")
+.classList.toggle("active");
+
+}
+function checkoutWA(){
+
+if(cart.length === 0){
+alert("Keranjang masih kosong");
+return;
+}
+
+let nama =
+document.getElementById("namaPembeli").value;
+
+let alamat =
+document.getElementById("alamatPembeli").value;
+
+if(nama === ""){
+alert("Masukkan nama pembeli");
+return;
+}
+
+if(alamat === ""){
+alert("Masukkan alamat pengiriman");
+return;
+}
+
+let pesan =
+"Halo NyamNyamKuy,%0A%0ASaya ingin memesan:%0A%0A";
+
+let total = 0;
+
+cart.forEach(item=>{
+
+let subtotal =
+item.harga * item.qty;
+
+total += subtotal;
+
+pesan +=
+"• " + item.nama +
+"%0A" +
+"  Jumlah: " + item.qty +
+"%0A" +
+"  Subtotal: Rp" +
+subtotal.toLocaleString() +
+"%0A%0A";
+
+});
+
+pesan +=
+"Nama: " + nama +
+"%0A";
+
+pesan +=
+"Alamat: " + alamat +
+"%0A%0A";
+
+pesan +=
+"Total Pembayaran: Rp" +
+total.toLocaleString();
+let menuAdmin =
+JSON.parse(localStorage.getItem("menuMakanan")) || [];
+
+cart.forEach(item=>{
+
+let produk =
+menuAdmin.find(x=>x.id===item.id);
+
+if(produk){
+
+produk.stok -= item.qty;
+
+if(produk.stok < 0){
+produk.stok = 0;
+}
+
+}
+
+});
+
+localStorage.setItem(
+"menuMakanan",
+JSON.stringify(menuAdmin)
+);
+cart = [];
+
+localStorage.removeItem("foodCart");
+
+updateCart();
+
+renderMenu();
+window.open(
+"https://wa.me/62882022638130?text=" + pesan,
+"_blank"
+);
+
+}
+
+renderMenu();
+updateCart();
+
+</script>
+
+</body>
+</html>
